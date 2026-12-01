@@ -363,7 +363,10 @@ function LogoStrip() {
   const [active, setActive] = useState(null); // { row, index } — the mark under the cursor
 
   return (
-    <section id="marks" className="border-b border-[#f4f1ea]/10 px-5 py-16 sm:px-8 sm:py-24">
+    <section
+      id="marks"
+      className="relative z-10 border-b border-[#f4f1ea]/10 px-5 py-16 sm:px-8 sm:py-24"
+    >
       <div className="mx-auto w-full max-w-[1600px]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <p className="sc-kicker">The marks</p>
@@ -378,31 +381,42 @@ function LogoStrip() {
             const rowMark = hoverIndex === null ? null : row[hoverIndex];
 
             return (
-              <div key={rowIndex} className="relative">
-                {/* Dock tooltip: the mark at full size, rising out of its stack. */}
+              <div
+                key={rowIndex}
+                className="relative"
+                style={{ zIndex: hoverIndex === null ? 1 : 30 }}
+              >
+                {/* Dock preview: the mark at full size. The first row lifts above
+                    itself, the second drops below its own stack — so a hover in
+                    either row stays with the marks it belongs to and never sits
+                    on top of the other row. */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute bottom-full z-40 hidden w-0 transition-opacity duration-200 md:block ${
-                    hoverIndex === null ? 'opacity-0' : 'opacity-100'
-                  }`}
-                  style={{
-                    left: `clamp(110px, ${(((hoverIndex ?? 0) + 0.5) / row.length) * 100}%, calc(100% - 110px))`,
-                  }}
+                  className={`pointer-events-none absolute left-0 z-50 hidden w-full transition-opacity duration-200 md:block ${
+                    rowIndex === 0 ? 'bottom-full' : 'top-full'
+                  } ${hoverIndex === null ? 'opacity-0' : 'opacity-100'}`}
                 >
-                  <div className="absolute bottom-4 left-0 -translate-x-1/2">
-                    <div
-                      className={`flex origin-bottom flex-col items-center gap-2.5 rounded-2xl bg-[#0a0c0e]/90 px-6 py-5 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.95)] backdrop-blur-md transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-                        hoverIndex === null ? 'scale-75' : 'scale-100'
-                      }`}
-                    >
+                  <div
+                    className="absolute transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+                    style={{
+                      left: `clamp(172px, ${(((hoverIndex ?? 0) + 0.5) / row.length) * 100}%, calc(100% - 172px))`,
+                      [rowIndex === 0 ? 'bottom' : 'top']: '16px',
+                      transform: `translateX(-50%) scale(${hoverIndex === null ? 0.82 : 1})`,
+                      transformOrigin: rowIndex === 0 ? 'bottom center' : 'top center',
+                    }}
+                  >
+                    <div className="flex w-[min(340px,80vw)] flex-col items-center gap-4 rounded-3xl border border-[#f4f1ea]/12 bg-[#0a0c0e]/95 px-8 py-7 shadow-[0_34px_80px_-28px_rgba(0,0,0,0.98)] backdrop-blur-md">
                       {rowMark && (
                         <>
                           <img
                             src={rowMark.logo}
                             alt=""
-                            className="max-h-[56px] w-auto max-w-[150px] object-contain"
+                            className="max-h-[124px] w-auto max-w-[272px] object-contain"
+                            style={{ filter: 'drop-shadow(0 14px 28px rgba(0,0,0,0.9))' }}
                           />
-                          <p className="sc-kicker !text-[9px] !tracking-[0.28em]">{rowMark.name}</p>
+                          <p className="sc-kicker !text-[10px] !tracking-[0.3em] !text-[#f4f1ea]/80">
+                            {rowMark.name}
+                          </p>
                         </>
                       )}
                     </div>
