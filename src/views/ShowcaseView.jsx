@@ -637,10 +637,16 @@ function BrandMark({ marque, className = '' }) {
   );
 }
 
-/* One photograph of the house, held whole inside its plate. `object-contain`
-   keeps the car complete whatever shape the photograph is; each frame fades up
-   and settles just before its turn, so the picture changes on the same beat as
-   the words beside it. */
+/* One photograph of the house, built as a stack rather than a picture in a
+   frame: a blurred haze of the same shot sits furthest back, the car rides in
+   front of it, and a slow sheen of light crosses both. There is no box edge
+   anywhere — the layers fade out into the page, so the car appears to float in
+   the dark instead of sitting in a rectangle.
+
+   Every layer is driven by one scroll value: how far the wheel has come
+   through this frame, 0 at the top of it and 1 at the bottom. The haze drifts
+   against the scroll and the car drifts with it, so the picture keeps moving
+   for as long as the reader is moving, and stops the moment they stop. */
 function ChapterFrame({ image, i, count, progress, reduced, priority }) {
   const reveal = useTransform(progress, (value) => {
     const position = value * count;
@@ -648,20 +654,49 @@ function ChapterFrame({ image, i, count, progress, reduced, priority }) {
     return Math.min(1, Math.max(0, (position - (i - 0.18)) / 0.18));
   });
 
+  const local = useTransform(progress, (value) => {
+    if (reduced) return 0.5;
+    return Math.min(1, Math.max(0, value * count - i));
+  });
+
   const scale = useTransform(reveal, [0, 1], [1.06, 1]);
   const y = useTransform(reveal, [0, 1], [26, 0]);
+
+  const hazeY = useTransform(local, [0, 1], reduced ? [0, 0] : [-52, 52]);
+  const hazeScale = useTransform(local, [0, 1], [1.28, 1.12]);
+  const hazeOpacity = useTransform(local, [0, 0.5, 1], [0.16, 0.3, 0.16]);
+  const carY = useTransform(local, [0, 1], reduced ? [0, 0] : [34, -34]);
+  const carScale = useTransform(local, [0, 1], reduced ? [1, 1] : [1.04, 1.12]);
+  const sheenX = useTransform(local, [0, 1], reduced ? ['0%', '0%'] : ['-42%', '42%']);
 
   return (
     <motion.div
       style={{ opacity: reveal, scale, y }}
-      className="absolute inset-[2.5%] will-change-transform"
+      className="absolute inset-0 will-change-transform"
     >
-      <img
+      <motion.img
+        src={image.src}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        style={{ y: hazeY, scale: hazeScale, opacity: hazeOpacity }}
+        className="sc-layer-haze absolute inset-[-6%] h-[112%] w-[112%] object-cover"
+      />
+
+      <motion.img
         src={image.src}
         alt={image.alt}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
-        className="h-full w-full object-contain"
+        style={{ y: carY, scale: carScale }}
+        className="sc-layer-car absolute inset-0 h-full w-full object-cover"
+      />
+
+      <motion.div
+        aria-hidden="true"
+        style={{ x: sheenX }}
+        className="sc-layer-sheen pointer-events-none absolute inset-[-20%]"
       />
     </motion.div>
   );
@@ -743,7 +778,11 @@ function MarqueChapter({ marque, index }) {
         <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden px-5 pt-[calc(72px_+_3svh)] pb-6 sm:px-8 sm:pb-8">
           <div className="mx-auto grid w-full max-w-[1560px] items-center gap-7 lg:grid-cols-[minmax(0,1.52fr)_minmax(0,1fr)] lg:gap-16">
             <div className="min-w-0">
-              <div className="sc-plate relative h-[37svh] overflow-hidden border border-[#f4f1ea]/12 sm:h-[45svh] lg:h-[calc(100svh_-_262px)] lg:max-h-[610px]">
+              <div className="relative h-[37svh] overflow-hidden sm:h-[45svh] lg:h-[calc(100svh_-_262px)] lg:max-h-[610px]">
+                <div
+                  aria-hidden="true"
+                  className="sc-bloom pointer-events-none absolute inset-[-14%]"
+                />
                 {marque.images.map((item, i) => (
                   <ChapterFrame
                     key={item.src}
@@ -877,13 +916,25 @@ function MarqueDetail({ marque, index }) {
     <section className="px-5 pt-20 pb-24 sm:px-8 sm:pb-32">
       <div className="mx-auto w-full max-w-[1600px]">
         <Reveal>
-          <div className="sc-plate relative h-[40svh] overflow-hidden border border-[#f4f1ea]/12 sm:h-[52svh]">
+          <div className="sc-stack relative h-[40svh] overflow-hidden sm:h-[52svh]">
+            <div
+              aria-hidden="true"
+              className="sc-bloom pointer-events-none absolute inset-[-12%]"
+            />
+            <img
+              src={marque.images[1].src}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              className="sc-layer-haze absolute inset-[-6%] h-[112%] w-[112%] object-cover opacity-20"
+            />
             <img
               src={marque.images[1].src}
               alt={marque.images[1].alt}
               loading="lazy"
-              className="h-full w-full object-contain p-[2%]"
+              className="sc-layer-car relative h-full w-full object-cover"
             />
+            <div aria-hidden="true" className="sc-layer-sheen pointer-events-none absolute inset-[-20%]" />
           </div>
           <p className="sc-kicker mt-3 !text-[9.5px] !tracking-[0.22em]">
             {marque.images[1].caption}
