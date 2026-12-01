@@ -611,62 +611,6 @@ html.theme-transition *::after {
   );
 }
 
-/* --------------------------------------------------------- layered car stage
-   The car chapters are built as stacked layers, not a picture inside a frame:
-   a pool of light behind, a blurred haze of the same photograph, the car, and a
-   slow sheen crossing the whole stack. The car's own edges are feathered with a
-   mask so nothing reads as a rectangle — the shot dissolves into the page. */
-
-.sc-bloom {
-  background: radial-gradient(
-    56% 54% at 50% 52%,
-    rgba(201, 161, 90, 0.16) 0%,
-    rgba(201, 161, 90, 0.06) 42%,
-    rgba(201, 161, 90, 0) 74%
-  );
-  filter: blur(6px);
-}
-
-.sc-stack {
-  isolation: isolate;
-}
-
-.sc-layer-haze {
-  filter: blur(40px) saturate(130%) brightness(0.9);
-  transform-origin: 50% 50%;
-  -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000 18%, transparent 88%);
-  mask-image: radial-gradient(70% 70% at 50% 50%, #000 18%, transparent 88%);
-}
-
-/* Feathered on every side: the shot has no straight border left to read as a
-   box, only a soft fall-off into the page. */
-.sc-layer-car {
-  filter: drop-shadow(0 44px 70px rgba(0, 0, 0, 0.8));
-  transform-origin: 50% 52%;
-  -webkit-mask-image:
-    radial-gradient(92% 90% at 50% 50%, #000 34%, rgba(0, 0, 0, 0.5) 78%, transparent 100%),
-    linear-gradient(90deg, transparent 0%, #000 13%, #000 87%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    radial-gradient(92% 90% at 50% 50%, #000 34%, rgba(0, 0, 0, 0.5) 78%, transparent 100%),
-    linear-gradient(90deg, transparent 0%, #000 13%, #000 87%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
-  mask-composite: intersect;
-}
-
-.sc-layer-sheen {
-  background: linear-gradient(
-    104deg,
-    transparent 34%,
-    rgba(255, 255, 255, 0.06) 46%,
-    rgba(255, 255, 255, 0.1) 50%,
-    rgba(255, 255, 255, 0.05) 54%,
-    transparent 66%
-  );
-  mix-blend-mode: screen;
-}
-
 /* Type that sits directly on a photograph: a soft halo instead of a scrim. */
 .sc-photo-title {
   color: #fdfbf7;
@@ -694,8 +638,8 @@ html.theme-transition *::after {
 
 .mark-hit {
   transition:
-    transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 220ms ease;
+    transform 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease;
   will-change: transform;
 }
 
