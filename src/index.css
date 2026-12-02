@@ -671,3 +671,125 @@ html.theme-transition *::after {
     transition: none;
   }
 }
+
+/* ------------------------------------------------ Rolls-Royce scroll film
+   A full-screen room with a single lit plate at its centre. The plate is the
+   subject: it drifts and tilts on one perspective stage as the scroll moves,
+   while the photograph underneath changes angle. Type and frame marks sit on
+   their own depth planes so the whole stage parallaxes like a camera move. */
+
+.rrf-root {
+  background-color: #040506;
+  color: #f4f1ea;
+}
+
+.rrf-scroll {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 161, 90, 0.4) transparent;
+}
+
+.rrf-scroll::-webkit-scrollbar {
+  width: 7px;
+}
+
+.rrf-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(201, 161, 90, 0.35);
+}
+
+.rrf-stage {
+  perspective: 1600px;
+  perspective-origin: 50% 46%;
+  transform-style: preserve-3d;
+}
+
+.rrf-word {
+  font-family: 'Lemon Milk', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(244, 241, 234, 0.12);
+  user-select: none;
+  pointer-events: none;
+}
+
+.rrf-plate {
+  transform-style: preserve-3d;
+  will-change: transform;
+  box-shadow:
+    0 90px 160px -60px #000000,
+    0 40px 80px -40px rgba(0, 0, 0, 0.92);
+}
+
+/* The photographs keep their colour; the grade only takes the shine off the
+   surroundings so the bodywork stays the brightest thing in the room. */
+.rrf-photo {
+  filter: saturate(0.82) contrast(1.08) brightness(0.84);
+}
+
+.rrf-grid {
+  background-image:
+    linear-gradient(rgba(244, 241, 234, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 241, 234, 0.055) 1px, transparent 1px);
+  background-size: 108px 108px;
+  -webkit-mask-image: radial-gradient(72% 62% at 50% 44%, #000 0%, transparent 100%);
+  mask-image: radial-gradient(72% 62% at 50% 44%, #000 0%, transparent 100%);
+  opacity: 0.45;
+}
+
+.rrf-tick {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-color: rgba(244, 241, 234, 0.42);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+}
+
+.rrf-tick-tl {
+  top: 14px;
+  left: 14px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.rrf-tick-tr {
+  top: 14px;
+  right: 14px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.rrf-tick-bl {
+  bottom: 14px;
+  left: 14px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.rrf-tick-br {
+  bottom: 14px;
+  right: 14px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+@media (max-width: 639px) {
+  .rrf-stage {
+    perspective: 900px;
+  }
+
+  .rrf-tick {
+    display: none;
+  }
+}
+
+/* A phone crops a landscape photograph hard. Centre the car rather than
+   chasing the desktop focus point, and keep the zoom gentle. */
+@media (max-width: 639px) {
+  .rrf-photo {
+    object-position: 50% 56% !important;
+    transform: scale(1.02) !important;
+  }
+}

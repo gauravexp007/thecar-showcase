@@ -9,10 +9,11 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import { ArrowDown, ArrowRight, ArrowUpRight, Box } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Box, Play } from 'lucide-react';
 import { ALL_MARQUES } from '../data/marquesExtra';
 import { browseHash, compareHash } from '../lib/hash';
 import { openStudio } from '../lib/studioStore';
+import RollsScrollFilm from '../components/RollsScrollFilm';
 
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -237,7 +238,7 @@ function RotatingQuote() {
   );
 }
 
-function Hero() {
+function Hero({ onRollsFilm }) {
   return (
     <section
       id="top"
@@ -336,6 +337,15 @@ function Hero() {
             >
               3D view
               <Box size={14} aria-hidden="true" />
+            </button>
+            {/* The Spectre film is one long scroll of its own, over this page. */}
+            <button
+              type="button"
+              onClick={onRollsFilm}
+              className="sc-btn sc-btn-quiet sc-btn-glass [text-shadow:0_1px_12px_rgba(0,0,0,0.9)]"
+            >
+              Spectre, in motion
+              <Play size={13} aria-hidden="true" />
             </button>
           </motion.div>
 
@@ -710,7 +720,7 @@ const chapterLine = (reduced) => ({
   centre: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE } },
 });
 
-function MarqueChapter({ marque, index }) {
+function MarqueChapter({ marque, index, onRollsFilm }) {
   const stageRef = useRef(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: stageRef, offset: ['start start', 'end end'] });
@@ -798,15 +808,28 @@ function MarqueChapter({ marque, index }) {
                   </p>
                 </div>
                 <div className="ml-auto flex shrink-0 flex-col items-end gap-2 self-center">
-                  <button
-                    type="button"
-                    onClick={openStudio}
-                    className="sc-3d"
-                    aria-label={`Open the 3D preview for ${marque.name}`}
-                  >
-                    <Box size={12} aria-hidden="true" />
-                    <span>3D preview</span>
-                  </button>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    {marque.id === 'rolls-royce' && (
+                      <button
+                        type="button"
+                        onClick={onRollsFilm}
+                        className="sc-3d"
+                        aria-label="Play the Rolls-Royce scroll film"
+                      >
+                        <Play size={11} aria-hidden="true" />
+                        <span>Scroll film</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={openStudio}
+                      className="sc-3d"
+                      aria-label={`Open the 3D preview for ${marque.name}`}
+                    >
+                      <Box size={12} aria-hidden="true" />
+                      <span>3D preview</span>
+                    </button>
+                  </div>
                   <span className="sc-kicker hidden !text-[9.5px] lg:inline">
                     {pad(index + 1)} / {pad(ALL_MARQUES.length)}
                   </span>
@@ -1106,12 +1129,14 @@ function ShowcaseFooter() {
 /* -------------------------------------------------------------------- page */
 
 export default function ShowcaseView({ compareCount = 0 }) {
+  const [filmOpen, setFilmOpen] = useState(false);
+
   return (
     <div className="sc-root relative min-h-[100svh]">
       <ScrollProgress />
       <ShowcaseNav compareCount={compareCount} />
       <main>
-        <Hero />
+        <Hero onRollsFilm={() => setFilmOpen(true)} />
         <BrandMarquee />
         <LogoStrip />
         <Approach />
@@ -1119,7 +1144,7 @@ export default function ShowcaseView({ compareCount = 0 }) {
         <div id="marques">
           {ALL_MARQUES.map((marque, index) => (
             <div key={marque.id}>
-              <MarqueChapter marque={marque} index={index} />
+              <MarqueChapter marque={marque} index={index} onRollsFilm={() => setFilmOpen(true)} />
               <MarqueDetail marque={marque} index={index} />
             </div>
           ))}
@@ -1128,6 +1153,7 @@ export default function ShowcaseView({ compareCount = 0 }) {
         <Closing />
       </main>
       <ShowcaseFooter />
+      <RollsScrollFilm open={filmOpen} onClose={() => setFilmOpen(false)} />
     </div>
   );
 }
